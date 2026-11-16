@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Client records{% endblock %} · Compliance Tracker</title>
+<link rel="stylesheet" href="{% static 'app.css' %}"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><a href="{% url 'client_list' %}" class="brand"><span class="brand-icon">C</span><span>Compliance<span class="brand-sub">CLIENT WORKSPACE</span></span></a>
+{% if user.is_authenticated %}<div class="account"><span>{{ user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet" type="submit">Sign out</button></form></div>{% endif %}</header>
+<div class="shell">{% if user.is_authenticated %}<aside><p class="eyebrow">WORKSPACE</p><a class="nav-current" href="{% url 'client_list' %}"><span>▦</span> Client records</a><div class="aside-note"><span class="dot"></span> Coursework environment<br><small>Fictional client data only</small></div></aside>{% endif %}
+<main id="main" class="{% if not user.is_authenticated %}auth-main{% endif %}">{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main></div>
+</body></html>

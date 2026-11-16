@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Sign in{% endblock %}{% block content %}
+<section class="login"><p class="eyebrow">STAFF ACCESS</p><h1>Welcome back.</h1><p class="subtitle">Sign in to manage your client records.</p>
+<form method="post">{% csrf_token %}{% if form.errors %}<div class="error-summary" role="alert">Sign-in failed. Check your details or contact your administrator.</div>{% endif %}
+{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+<input type="hidden" name="next" value="{{ next }}"><button type="submit" class="primary full">Sign in</button></form>
+<p class="footnote">Accounts are provided by your administrator.<br>This coursework environment uses fictional data.</p></section>{% endblock %}
