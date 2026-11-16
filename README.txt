@@ -1,4 +1,4 @@
-CLIENT COMPLIANCE TRACKER — SPRINT 1
+CLIENT COMPLIANCE TRACKER : SPRINT 1
 
 Purpose
 Local SWE6011 coursework application for fictional client onboarding records.
@@ -21,7 +21,7 @@ Run on Windows PowerShell from this folder
 5. .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 6. Open http://127.0.0.1:8000/ and use the account in .demo-credentials.txt.
 
-Steps 1–4 have already been run in this workspace. A start.ps1 script is provided.
+Steps 1-4 have already been run in this workspace. A start.ps1 script is provided.
 If python is not on PATH, use the Python executable installed on your computer.
 The seed command is safe to rerun: it does not replace passwords or client records.
 To provision an administrator: .\.venv\Scripts\python.exe manage.py createsuperuser
