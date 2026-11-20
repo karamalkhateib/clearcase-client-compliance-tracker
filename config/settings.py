@@ -1,4 +1,3 @@
-"""Local coursework configuration. Not a production deployment configuration."""
 import os
 import secrets
 from pathlib import Path
@@ -12,7 +11,7 @@ if not key_file.exists():
     except FileExistsError:
         pass
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or key_file.read_text(encoding='utf-8')
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'  # Local coursework mode.
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]', 'testserver']
 INSTALLED_APPS = [
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',

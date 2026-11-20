@@ -1,4 +1,3 @@
-"""Sprint 1 acceptance checks; TC identifiers match the planned Zephyr source."""
 import uuid
 from django.contrib.auth import get_user_model
 from django.test import TestCase, Client as TestClient
@@ -73,7 +72,7 @@ class SprintOneTests(TestCase):
 
     def test_tc05_invalid_inputs_create_nothing(self):
         self.sign_in()
-        for changes, field in [({'name': ''}, 'name'), ({'name': '   '}, 'name'), ({'email': 'invalid'}, 'email'), ({'country': ''}, 'country'), ({'name': 'x'*121}, 'name')]:
+        for changes, field in [({'name': ''}, 'name'), ({'name': '   '}, 'name'), ({'email': ''}, 'email'), ({'email': 'invalid'}, 'email'), ({'country': ''}, 'country'), ({'name': 'x'*121}, 'name')]:
             with self.subTest(changes=changes):
                 response = self.client.post(reverse('client_create'), {**self.data, **changes})
                 self.assertEqual(response.status_code, 200)
@@ -145,3 +144,12 @@ class SprintOneTests(TestCase):
     def test_login_next_cannot_redirect_to_external_site(self):
         response = self.client.post(reverse('login'), {'username': 'staff', 'password': 'Test-only-pass-482!', 'next': 'https://example.com/'})
         self.assertRedirects(response, '/')
+
+    def test_nonstaff_cannot_read_or_edit_an_existing_client(self):
+        row = self.record()
+        self.client.force_login(self.member)
+        for url in [reverse('client_detail', args=[row.pk]), reverse('client_edit', args=[row.pk])]:
+            self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(reverse('client_edit', args=[row.pk]), {**self.data, 'name': 'Not allowed'}).status_code, 403)
+        row.refresh_from_db()
+        self.assertEqual(row.name, 'Alex Demo')

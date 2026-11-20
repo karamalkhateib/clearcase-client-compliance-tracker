@@ -22,34 +22,43 @@ def staff_required(view):
 @staff_required
 @require_http_methods(['GET'])
 def client_list(request):
-    page = Paginator(Client.objects.all(), 20).get_page(request.GET.get('page'))
+    rows = Client.objects.all()
+    pages = Paginator(rows, 20)
+    page = pages.get_page(request.GET.get('page'))
     return render(request, 'clients/list.html', {'page_obj': page})
 
 
 @staff_required
 @require_http_methods(['GET'])
 def client_detail(request, pk):
-    return render(request, 'clients/detail.html', {'client_record': get_object_or_404(Client, pk=pk)})
+    row = get_object_or_404(Client, pk=pk)
+    return render(request, 'clients/detail.html', {'client_record': row})
 
 
 @staff_required
 @require_http_methods(['GET', 'POST'])
 def client_create(request):
-    form = ClientForm(request.POST if request.method == 'POST' else None)
-    if request.method == 'POST' and form.is_valid():
-        record = form.save()
-        messages.success(request, 'Client record created.')
-        return redirect('client_detail', pk=record.pk)
+    if request.method == 'POST':
+        form = ClientForm(request.POST)
+        if form.is_valid():
+            row = form.save()
+            messages.success(request, 'Client record created.')
+            return redirect('client_detail', pk=row.pk)
+    else:
+        form = ClientForm()
     return render(request, 'clients/form.html', {'form': form, 'editing': False})
 
 
 @staff_required
 @require_http_methods(['GET', 'POST'])
 def client_edit(request, pk):
-    record = get_object_or_404(Client, pk=pk)
-    form = ClientForm(request.POST if request.method == 'POST' else None, instance=record)
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, 'Client details updated.')
-        return redirect('client_detail', pk=record.pk)
-    return render(request, 'clients/form.html', {'form': form, 'editing': True, 'client_record': record})
+    row = get_object_or_404(Client, pk=pk)
+    if request.method == 'POST':
+        form = ClientForm(request.POST, instance=row)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Client details updated.')
+            return redirect('client_detail', pk=row.pk)
+    else:
+        form = ClientForm(instance=row)
+    return render(request, 'clients/form.html', {'form': form, 'editing': True, 'client_record': row})

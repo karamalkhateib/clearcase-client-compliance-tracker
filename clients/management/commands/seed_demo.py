@@ -1,4 +1,3 @@
-"""Create local fictional examples without replacing existing records or passwords."""
 import secrets
 from django.conf import settings
 from django.contrib.auth import get_user_model

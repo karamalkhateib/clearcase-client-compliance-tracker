@@ -1,4 +1,4 @@
-CLIENT COMPLIANCE TRACKER : SPRINT 1
+CLEARCASE CLIENT COMPLIANCE TRACKER: SPRINT 1
 
 Purpose
 Local SWE6011 coursework application for fictional client onboarding records.
@@ -21,7 +21,7 @@ Run on Windows PowerShell from this folder
 5. .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 6. Open http://127.0.0.1:8000/ and use the account in .demo-credentials.txt.
 
-Steps 1-4 have already been run in this workspace. A start.ps1 script is provided.
+A start.ps1 script is provided after the initial setup above.
 If python is not on PATH, use the Python executable installed on your computer.
 The seed command is safe to rerun: it does not replace passwords or client records.
 To provision an administrator: .\.venv\Scripts\python.exe manage.py createsuperuser
@@ -31,9 +31,12 @@ Test
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test --verbosity 2
 Tests use a separate temporary database; normal demo data is preserved.
-TC-01 to TC-09 correspond to the planned Zephyr test-case source.
+TC-01 to TC-09 correspond to Zephyr cases SCRUM-T1 to SCRUM-T9.
 Extra tests cover staff permissions, CSRF, unsafe redirects, escaping and pagination.
-Automated test results are separate from manual Zephyr execution and tutor acceptance.
+On 20 November 2026, all 15 automated tests passed. The nine acceptance results
+were recorded in Zephyr cycle SCRUM-R1 with the test-method mappings and actual
+outcomes. Execution used the local Django runner, not Zephyr cloud automation.
+The student walkthrough and tutor review and retrospective are still pending.
 
 How the code fits together
 config/urls.py connects URLs to views.
