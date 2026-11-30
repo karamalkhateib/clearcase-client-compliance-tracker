@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Compliance review{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'client_detail' client_record.pk %}">Back to profile</a>
+<div class="page-head"><div><p class="eyebrow">CLIENT REVIEW</p><h1>{{ client_record.name }}</h1><p class="subtitle">Track required evidence and record a clear decision.</p></div><span class="badge">{{ client_record.status }}</span></div>
+{% if error %}<div class="error-summary" role="alert">{{ error }}</div>{% endif %}
+{% if not client_record.onboarding_started %}
+<section class="panel workflow-panel"><h2>Start onboarding</h2><p>This creates four required checks: one identity document, proof of address, source of funds and a client agreement. Record references only, not uploaded documents.</p><form method="post">{% csrf_token %}<button class="primary" name="action" value="start">Start onboarding</button></form></section>
+{% else %}
+<section class="workflow-grid" aria-label="Document checklist">
+{% for item in client_record.requirements.all %}
+<article class="panel workflow-panel"><h2>{{ item.get_kind_display }}</h2><p><span class="badge">{{ item.status }}</span></p>
+{% if item.reference %}<p>{{ item.document_type }}: {{ item.reference }}</p>{% endif %}
+{% if item.reason %}<p>Note: {{ item.reason }}</p>{% endif %}
+{% if item.reviewed_at %}<p>Reviewed by {{ item.reviewed_by.username|default:'Former user' }} on {{ item.reviewed_at|date:'d M Y H:i' }}</p>{% endif %}
+<details><summary>Submit or replace evidence</summary><form method="post" class="workflow-form">{% csrf_token %}<input type="hidden" name="requirement" value="{{ item.id }}">
+<label for="type-{{ item.id }}">Document type</label>{% if item.kind == 'Identity' %}<select id="type-{{ item.id }}" name="document_type" required><option value="">Choose identity evidence</option><option>Passport</option><option>National ID</option><option>Driving licence</option></select>{% else %}<input id="type-{{ item.id }}" name="document_type" maxlength="80" required placeholder="For example, signed agreement">{% endif %}
+<label for="ref-{{ item.id }}">Document reference</label><input id="ref-{{ item.id }}" name="reference" maxlength="120" required>
+<label for="note-{{ item.id }}">Reason for replacement or resubmission</label><textarea id="note-{{ item.id }}" name="reason" {% if item.status != 'Missing' %}required{% endif %}></textarea>
+<button class="primary" name="action" value="submit">Save submission</button></form></details>
+{% if item.status == 'Submitted' %}<form method="post">{% csrf_token %}<input type="hidden" name="requirement" value="{{ item.id }}"><button class="primary" name="action" value="review">Begin review</button></form>{% endif %}
+{% if item.status == 'Under Review' %}<form method="post" class="workflow-form">{% csrf_token %}<input type="hidden" name="requirement" value="{{ item.id }}"><label for="decision-{{ item.id }}">Review reason required for rejection</label><textarea id="decision-{{ item.id }}" name="reason"></textarea><div class="form-actions"><button class="primary" name="action" value="approve_document">Approve document</button><button name="action" value="reject_document">Reject document</button></div></form>{% endif %}
+</article>{% endfor %}</section>
+{% endif %}
+<div class="workflow-grid"><section class="panel workflow-panel"><h2>Manual risk rating</h2><p>A staff judgement for this coursework workflow.</p>
+{% if client_record.risk %}<p><strong>{{ client_record.risk }}</strong>: {{ client_record.risk_reason }}</p><p>{{ client_record.risk_by.username|default:'Former user' }} on {{ client_record.risk_at|date:'d M Y H:i' }}</p>{% endif %}
+<form method="post" class="workflow-form">{% csrf_token %}<label for="risk">Risk rating</label><select name="risk" id="risk" required><option value="">Choose a rating</option><option>Low</option><option>Medium</option><option>High</option></select><label for="risk-reason">Reason</label><textarea id="risk-reason" name="reason" required></textarea><button class="primary" name="action" value="risk">Save risk rating</button></form></section>
+{% if client_record.onboarding_started %}<section class="panel workflow-panel"><h2>Client decision</h2><p>Approval requires four approved documents, a risk rating with a reason and no outstanding information request.</p>
+{% if client_record.information_requested %}<p><strong>More information has been requested.</strong> Resolve that request before approving.</p>{% endif %}
+<form method="post" class="workflow-form">{% csrf_token %}<label for="client-action">Action</label><select id="client-action" name="action" required><option value="approve">Approve client</option><option value="reject">Reject client</option><option value="request_information">Request more information</option><option value="resume">Resolve information request</option><option value="reopen">Reopen rejected client</option></select><label for="client-reason">Reason required except for approval</label><textarea id="client-reason" name="reason"></textarea><button class="primary">Save decision</button></form></section>{% endif %}</div>
+<section class="panel workflow-panel"><h2>Decision history</h2><p>Past entries cannot be edited from this application.</p><ol class="history-list">{% for entry in client_record.history.all %}<li><strong>{{ entry.action }}</strong><p>{{ entry.old_status|default:'Not set' }} to {{ entry.new_status }}. {{ entry.reason }}</p><small>{{ entry.actor.username|default:'Former user' }} on {{ entry.created_at|date:'d M Y H:i' }}</small></li>{% empty %}<li>No decisions recorded yet.</li>{% endfor %}</ol></section>
+{% endblock %}

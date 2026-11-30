@@ -1,65 +1,90 @@
-CLEARCASE CLIENT COMPLIANCE TRACKER: SPRINT 1
+CLEARCASE CLIENT COMPLIANCE TRACKER
+Sprint 2 coursework build, 30 November 2026
 
-Purpose
-Local SWE6011 coursework application for fictional client onboarding records.
-Python + Django + SQLite; HTML/CSS pages, no front-end build system.
+PURPOSE AND SCOPE
+Local SWE6011 prototype using Python, Django and SQLite. Staff can manage
+fictional clients, record four document requirements, review document metadata,
+assign a manual risk with a reason, approve or reject a client, request more
+information, search/filter records, view a dashboard and read decision history.
+Identity requires ONE supported type: Passport, National ID or Driving licence.
+No identity files are uploaded. This is not an automated compliance decision system.
 
-Implemented scope
-SCRUM-5 / US-01: staff login and POST logout.
-SCRUM-6 / US-02: authenticated, active staff access; no public registration.
-SCRUM-7 / US-03: create clients with required name, email and country.
-SCRUM-8 / US-04: paginated list and individual profile; empty and missing states.
-SCRUM-9 / US-05: edit profile; generated ID, date and status cannot be edited.
-SCRUM-23 / TK-01: reproducible environment, migrations and local source history.
-Compliance checklists, decisions, risk ratings and dashboard belong to Sprint 2.
+HOW TO RUN ON WINDOWS
+1. Unzip the whole package first. Open its Application folder.
+2. Open PowerShell in that folder. Install Python 3.12 if it is not available.
+3. Run: python -m venv .venv
+4. Run: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+5. Optional: copy Database/clearcase_demo.sqlite3 from the package into this
+   Application folder and rename the copy db.sqlite3. Back up an existing database.
+6. Run: .\.venv\Scripts\python.exe manage.py migrate
+7. Run: .\.venv\Scripts\python.exe manage.py seed_demo
+8. Run: .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+9. Open http://127.0.0.1:8000/ in your browser. Read .demo-credentials.txt in this
+   folder for the newly generated demo_staff password. Keep that file private.
+10. Keep PowerShell open while using the app. Press Ctrl+C there to stop it.
 
-Run on Windows PowerShell from this folder
-1. python -m venv .venv
-2. .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-3. .\.venv\Scripts\python.exe manage.py migrate
-4. .\.venv\Scripts\python.exe manage.py seed_demo
-5. .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
-6. Open http://127.0.0.1:8000/ and use the account in .demo-credentials.txt.
+If python is not recognised, try py -3.12 in step 3. If port 8000 is already
+occupied, use 127.0.0.1:8001 in step 8 and http://127.0.0.1:8001/ in step 9.
+After setup, start.ps1 is a shortcut to the normal run command.
+The seed command preserves existing client records and passwords.
+To create an administrator, run the same Python executable with:
+manage.py createsuperuser
+Use /admin/ to provision staff accounts. Public registration is not provided.
 
-A start.ps1 script is provided after the initial setup above.
-If python is not on PATH, use the Python executable installed on your computer.
-The seed command is safe to rerun: it does not replace passwords or client records.
-To provision an administrator: .\.venv\Scripts\python.exe manage.py createsuperuser
-Use /admin/ as that administrator to provision other staff accounts.
+DATABASE
+Without the export, migration and seeding create a fresh demo with three clients.
+The supplied sanitised export includes four fictional clients and review history.
+Historical reviewers are disabled aliases with unusable passwords. Sessions and
+personal account fields have been removed. Running seed_demo creates a new login.
+Database/README.txt also explains the alternative SQL restore.
 
-Test
+VERIFICATION
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test --verbosity 2
-Tests use a separate temporary database; normal demo data is preserved.
-TC-01 to TC-09 correspond to Zephyr cases SCRUM-T1 to SCRUM-T9.
-Extra tests cover staff permissions, CSRF, unsafe redirects, escaping and pagination.
-On 20 November 2026, all 15 automated tests passed. The nine acceptance results
-were recorded in Zephyr cycle SCRUM-R1 with the test-method mappings and actual
-outcomes. Execution used the local Django runner, not Zephyr cloud automation.
-The student walkthrough and tutor review and retrospective are still pending.
+Tests use a separate temporary database and do not change normal demo records.
+All 36 tests passed on 30 November 2026 in 10.550 seconds. Fifteen cover the
+original access/client features; 21 cover the added workflow and regression risks.
+Zephyr records acceptance cases TC-01 to TC-27 with mapped local checks.
+The local Django runner executes tests; Zephyr stores the recorded results.
+Tutor review, retrospective and the student's viva remain separate activities.
 
-How the code fits together
-config/urls.py connects URLs to views.
-clients/models.py defines the stored client record.
-clients/forms.py restricts editable fields and validates input.
-clients/views.py checks access, reads/writes records and chooses the page.
-templates/ contains HTML; static/app.css controls appearance.
-clients/tests.py verifies the acceptance behaviour.
-clients/migrations/ records database schema changes.
+CODE MAP
+config/urls.py: URL routing.
+clients/models.py: Client, Requirement and History database models.
+clients/forms.py: editable profile fields and input validation.
+clients/views.py: access checks, request handling, search and page rendering.
+clients/workflow.py: allowed transitions, approval conditions and atomic writes.
+clients/tests.py and test_workflow.py: regression and failure-path tests.
+clients/migrations/: reproducible database schema history.
+templates/: page content and forms. static/app.css: responsive layout.
 
-Local use
-Run on loopback only. DEBUG is enabled for this coursework build.
-The app is not production ready: deployment hardening, HTTPS and login throttling
-would need separate work before an Internet-facing release. Do not enter real
-identity documents or financial client data. The local database, secret and demo
-credentials are excluded from Git and should not be submitted as evidence.
+DEMO ORDER
+Sign in, create a fictional client, edit its profile, start onboarding, try an
+incomplete approval, submit/review the four requirements, set risk with a reason,
+approve the client, then replace evidence to show approval is reopened. Finish
+with history, dashboard, search and combined filters. Explain one failing-path test.
 
-Development assistance
-This initial implementation, test suite and setup documentation were produced
-with Codex assistance. The student should run, inspect and understand the code,
-record their own changes and reflect accurately on the assistance used.
+LIMITATIONS
+Loopback coursework use only. DEBUG is enabled. Production deployment would need
+HTTPS, hardened settings, login throttling, operational monitoring and a separate
+security review. No claim is made that this prototype meets financial regulations.
+SQLite is suitable for this small local demonstration, not a tested high-concurrency
+service. History is read-only through the app, not tamper-proof against a database
+administrator. Basic keyboard and narrow-screen checks are not a full WCAG audit.
+Do not enter real identity documents or financial client information.
 
-Official technical references
+PROJECT LINKS
+https://github.com/karamalkhateib/clearcase-client-compliance-tracker
+https://karamalkhateib.atlassian.net/jira/software/projects/SCRUM/boards/1
+
+DEVELOPMENT ASSISTANCE
+Codex assisted with planning, implementation, debugging, tests, Jira/Zephyr
+recording and documentation. The student must inspect and understand the work,
+check permitted assistance with the module guidance and acknowledge it accurately.
+No activity dates, attendance or test outcomes have been invented.
+
+OFFICIAL TECHNICAL REFERENCES
 https://docs.djangoproject.com/en/5.2/intro/install/
 https://docs.djangoproject.com/en/5.2/topics/auth/default/
+https://docs.djangoproject.com/en/5.2/topics/db/transactions/
 https://docs.djangoproject.com/en/5.2/topics/testing/tools/

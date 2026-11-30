@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Dashboard{% endblock %}{% block content %}
+<div class="page-head"><div><p class="eyebrow">ONBOARDING OVERVIEW</p><h1>Every case in view.</h1><p class="subtitle">Current saved records across the onboarding process.</p></div><a class="primary" href="{% url 'client_list' %}">View clients</a></div>
+<section class="panel workflow-panel"><h2>Total clients</h2><p class="count-value">{{ total }}</p></section>
+<div class="workflow-grid">{% for status, count in counts %}<a class="panel workflow-panel count-card" href="{% url 'client_list' %}?status={{ status|urlencode }}"><h2>{{ status }}</h2><p class="count-value">{{ count }}</p><span>View matching clients</span></a>{% endfor %}</div>
+{% endblock %}
